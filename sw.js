@@ -4,7 +4,7 @@
  * Sans réseau : on utilise la version gardée en réserve.
  * Les échanges avec la base de données (Supabase) ne passent jamais par la réserve.
  */
-const CACHE = 'plan-edn-v6';
+const CACHE = 'plan-edn-v7';
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
