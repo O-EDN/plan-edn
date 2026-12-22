@@ -76,7 +76,7 @@ EDN.views.settings = function () {
 
     '<section class="card-section"><h2 class="h3">Jours de repos</h2><div class="chips">' + rest + '</div></section>' +
 
-    '<section class="card-section"><h2 class="h3">Matières</h2><p class="muted small">Nom, abréviation, semestre (la répartition de 5A est une proposition) et couleur.</p>' + cols + '</section>' +
+    '<section class="card-section"><h2 class="h3">Matières</h2><p class="muted small">Nom, abréviation, semestre (la 5A suit le programme 2026-2027, provisoire) et couleur.</p>' + cols + '</section>' +
 
     EDN.syncSection() +
     '<section class="card-section"><h2 class="h3">Sauvegarde</h2>' +

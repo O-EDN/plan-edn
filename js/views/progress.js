@@ -29,11 +29,18 @@ EDN.views.progress = function () {
   const multi = nums.filter((n) => byItem[n].some((c) => c.readings.length >= 2)).length;
 
   // Par semestre : les 2 moitiés des matières coupées vont chacune dans leur semestre (liste de la fac).
+  // Une matière de 5A suit le semestre choisi dans les Réglages ; si elle est coupée en deux, chaque item suit
+  // la liste de la fac (les items hors liste sont comptés au 2e semestre).
+  function sem5A(card) {
+    const sem = st.colleges[card.c].semester || '';
+    if (card.sem === 'S1' || card.sem === 'S2' || sem.indexOf('5A') !== 0) return null;
+    return sem === '5A-S1+S2' ? (card.sem || '5A-S2') : sem;
+  }
   const SEMS = [
     { id: 'S1', label: '4A · 1er semestre', sub: 'Déjà vu une fois', color: '#6741d9', keys: allKeys.filter((k) => st.cards[k].sem === 'S1') },
     { id: 'S2', label: '4A · 2e semestre', sub: 'Pour les partiels de mai', color: '#e03131', keys: allKeys.filter((k) => st.cards[k].sem === 'S2') },
-    { id: '5A-S1', label: '5A · 1er semestre', sub: 'Programme à préciser', color: '#fd7e14', keys: allKeys.filter((k) => !st.cards[k].sem && st.colleges[st.cards[k].c].semester === '5A-S1') },
-    { id: '5A-S2', label: '5A · 2e semestre', sub: 'Programme à préciser', color: '#12b886', keys: allKeys.filter((k) => !st.cards[k].sem && st.colleges[st.cards[k].c].semester === '5A-S2') }
+    { id: '5A-S1', label: '5A · 1er semestre', sub: 'Programme 2026-2027, provisoire', color: '#fd7e14', keys: allKeys.filter((k) => sem5A(st.cards[k]) === '5A-S1') },
+    { id: '5A-S2', label: '5A · 2e semestre', sub: 'Programme 2026-2027, provisoire', color: '#12b886', keys: allKeys.filter((k) => sem5A(st.cards[k]) === '5A-S2') }
   ];
   const semCards = SEMS.map((x) => {
     const s = EDN.stats(x.keys);
@@ -46,7 +53,7 @@ EDN.views.progress = function () {
 
   const groups = {};
   Object.keys(st.colleges).forEach((c) => { const sem = st.colleges[c].semester; (groups[sem] = groups[sem] || []).push(c); });
-  const semOrder = ['S1', 'S1+S2', 'S2', '5A-S1', '5A-S2'];
+  const semOrder = ['S1', 'S1+S2', 'S2', '5A-S1', '5A-S1+S2', '5A-S2'];
   const colCards = semOrder.filter((s) => groups[s]).map((sem) => '<h3 class="group-title">' + U.esc(EDN.SEMESTERS[sem] || sem) + '</h3><div class="gauge-grid">' + groups[sem].map((c) => {
     const s = EDN.stats(EDN.store.collegeCards(c));
     const pSeen = s.total ? s.seen / s.total : 0, pConso = s.total ? s.conso / s.total : 0;
@@ -64,6 +71,6 @@ EDN.views.progress = function () {
       '<div class="stat-row"><div><strong>' + seenItems + '</strong><span>items vus sur 367</span></div><div><strong>' + consoItems + '</strong><span>consolidés</span></div><div><strong>' + multi + '</strong><span>lus 2 fois ou plus</span></div><div><strong>' + (367 - seenItems) + '</strong><span>jamais vus</span></div></div>' +
     '</div>' +
     '<section class="section"><h2 class="h2">Par semestre</h2><div class="sem-grid">' + semCards + '</div>' +
-    '<p class="muted small">La répartition de la 5A est une proposition : tu la changes dans Réglages → Matières quand tu auras le programme.</p></section>' +
+    '<p class="muted small">La 5A suit le programme 2026-2027 de la fac, qui peut encore changer : la répartition se modifie dans Réglages → Matières.</p></section>' +
     '<section class="section"><h2 class="h2">Par matière</h2>' + colCards + '</section>';
 };

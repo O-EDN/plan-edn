@@ -30,9 +30,32 @@ EDN.FAC = {
     cancero:  [294, 330, 290, 291, 292],
     palliatif:[134, 135, 330, 138, 136, 334, 139, 140, 141, 142],
     lca:      [3, 20, 323],
-    // Listes provisoires (items EDN de la matière) en attendant la liste de la fac :
-    ortho:    [54, 156, 307, 334, 361, 362, 363, 364, 365],
-    cmf:      [90, 298, 335]
+    cmf:      [298, 90, 335],
+    // Liste provisoire (items EDN de la matière) en attendant la liste de la fac :
+    ortho:    [54, 156, 307, 334, 361, 362, 363, 364, 365]
+  },
+  /*
+   * 5e année (DFASM2) : programme 2026-2027, PROVISOIRE (il peut changer pour 2027-2028).
+   * Certains PDF utilisent les anciens numéros (avant R2C) ou n'en donnent pas (hémato) :
+   * les items ont été retrouvés d'après l'intitulé du cours.
+   */
+  '5A-S1': {
+    pedia:     [55, 278, 50, 51, 289, 151, 345, 57, 47, 148, 149, 150, 71, 353, 30, 48, 33, 253, 53, 49, 247],
+    infectio:  [4, 146, 147, 177, 156, 362, 157, 152, 174, 159, 161, 162, 148, 149, 150, 154, 166],
+    hemato:    [318, 320, 213, 214, 319, 220, 275, 317, 315, 316, 216],
+    dermato:   [302, 162, 155, 117, 111, 350, 112, 114, 228, 116],
+    urgences:  [339, 331, 363, 340, 347, 348, 140, 143, 334, 336, 352, 335, 332, 158, 337],
+    geriatrie: [123, 131, 109, 130, 133, 252, 108, 343, 70, 132]
+  },
+  '5A-S2': {
+    pedia:     [186, 188, 204, 32, 110, 286, 176, 213, 214, 215, 189, 297, 219, 154, 203, 359, 147, 259, 165, 161,
+                271, 283, 285, 274, 56, 54, 156, 364, 269, 270, 356, 357, 354, 105, 346, 163, 164],
+    infectio:  [169, 366, 151, 168, 173, 167, 164, 176, 172, 178, 175, 170, 27, 191],
+    nephro:    [258, 348, 267, 259, 260, 261, 264, 201, 266, 262, 263],
+    // Médecine interne, puis immuno-allergologie
+    interne:   [239, 189, 218, 22, 185, 190, 251, 257, 219, 220, 215, 214, 192, 194, 193, 195, 338, 186, 115, 187],
+    // UE « Bon usage du médicament »
+    therapeutique: [326, 323, 330, 264, 329, 250, 322, 202, 294, 328]
   }
 };
 

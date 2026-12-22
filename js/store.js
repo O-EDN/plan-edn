@@ -53,7 +53,7 @@ EDN.store = (function () {
         order: ['neuro', 'sp', 'hge', 'legale', 'gyneco', 'mpr', 'psy', 'travail', 'cardio', 'pneumo', 'endo', 'rhumato', 'uro', 'orl', 'ophtalmo', 'cancero', 'palliatif', 'ortho', 'cmf', 'lca'] },
       { id: 'p3', name: '5e année', sub: '1re lecture de 5A, puis 2e lecture de tout', start: '2027-09-01', end: '2028-03-31',
         rules: [{ target: 1 }, { target: 2 }],
-        order: ['pedia', 'cardio', 'infectio', 'pneumo', 'hemato', 'endo', 'nephro', 'dermato', 'rhumato', 'urgences', 'psy', 'interne', 'gyneco', 'geriatrie', 'hge', 'therapeutique', 'uro', 'orl', 'ophtalmo', 'genetique', 'cancero', 'palliatif', 'ortho', 'cmf', 'neuro', 'mpr', 'legale', 'travail', 'sp', 'lca'] },
+        order: ['pedia', 'cardio', 'infectio', 'pneumo', 'hemato', 'endo', 'dermato', 'rhumato', 'urgences', 'psy', 'geriatrie', 'gyneco', 'nephro', 'hge', 'interne', 'uro', 'therapeutique', 'orl', 'ophtalmo', 'genetique', 'cancero', 'palliatif', 'ortho', 'cmf', 'neuro', 'mpr', 'legale', 'travail', 'sp', 'lca'] },
       { id: 'p4', name: '3e tour complet', sub: 'Centré sur le rang A', start: '2028-04-01', end: '2028-07-31',
         rules: [{ target: 3 }],
         order: ['cardio', 'pneumo', 'neuro', 'pedia', 'infectio', 'hge', 'endo', 'psy', 'gyneco', 'hemato', 'nephro', 'rhumato', 'urgences', 'interne', 'dermato', 'geriatrie', 'therapeutique', 'uro', 'orl', 'ophtalmo', 'cancero', 'palliatif', 'ortho', 'cmf', 'genetique', 'mpr', 'legale', 'travail', 'sp', 'lca'] },
@@ -72,9 +72,46 @@ EDN.store = (function () {
     ];
   }
 
+  /* ---------- Programme de 5e année (js/data/fac.js) ---------- */
+
+  // Répartition proposée avant de connaître le programme : sert à ne pas écraser un choix fait dans les Réglages.
+  const OLD_5A = {
+    semester: { pedia: '5A-S1', infectio: '5A-S1', nephro: '5A-S1', geriatrie: '5A-S2', urgences: '5A-S2' },
+    phaseOrder: ['pedia', 'cardio', 'infectio', 'pneumo', 'hemato', 'endo', 'nephro', 'dermato', 'rhumato', 'urgences', 'psy', 'interne', 'gyneco', 'geriatrie', 'hge', 'therapeutique', 'uro', 'orl', 'ophtalmo', 'genetique', 'cancero', 'palliatif', 'ortho', 'cmf', 'neuro', 'mpr', 'legale', 'travail', 'sp', 'lca']
+  };
+
+  // Marque les items du programme de 5A, crée ceux qui manquent et les place en tête de leur matière
+  // (sauf si l'ordre de la matière a déjà été changé à la main).
+  function apply5A(s) {
+    const lists = {};
+    ['5A-S1', '5A-S2'].forEach((sem) => Object.keys(EDN.FAC[sem]).forEach((c) => {
+      lists[c] = lists[c] || [];
+      EDN.FAC[sem][c].forEach((i) => { if (!lists[c].some((x) => x.i === i)) lists[c].push({ i: i, sem: sem }); });
+    }));
+    Object.keys(lists).forEach((c) => {
+      const before = Object.values(s.cards).filter((x) => x.c === c).sort((a, b) => a.order - b.order);
+      const untouched = before.every((x, n) => n === 0 || before[n - 1].i < x.i);
+      let max = before.reduce((m, x) => Math.max(m, x.order), 0);
+      const program = lists[c].map((x) => {
+        const k = cardKey(c, x.i);
+        if (!s.cards[k]) s.cards[k] = { c: c, i: x.i, order: ++max, fac: true, sem: null, weight: EDN.defaultWeight(x.i), maxReadings: 3, excluded: false, note: '', readings: [] };
+        s.cards[k].fac = true;
+        s.cards[k].sem = x.sem;
+        return s.cards[k];
+      });
+      if (untouched) program.concat(before.filter((x) => program.indexOf(x) < 0)).forEach((x, n) => { x.order = n + 1; });
+    });
+  }
+
+  // Semestre d'un item ajouté à la main à la liste de la fac.
+  function facSem(c) {
+    const sem = state.colleges[c].semester || '';
+    return sem.indexOf('5A') !== 0 ? 'S2' : sem === '5A-S1' ? '5A-S1' : '5A-S2';
+  }
+
   function build() {
     const s = {
-      schema: 2,
+      schema: 3,
       createdAt: U.today(),
       settings: defaultSettings(),
       colleges: {},
@@ -101,6 +138,7 @@ EDN.store = (function () {
     }));
     Object.keys(EDN.FAC.S2).forEach((c) => EDN.FAC.S2[c].forEach((i) => add(c, i, true, 'S2')));
     Object.keys(EDN.ITEMS).forEach((n) => EDN.ITEMS[n].colleges.forEach((c) => add(c, Number(n), false, null)));
+    apply5A(s);
     return s;
   }
 
@@ -123,6 +161,16 @@ EDN.store = (function () {
       s.restDays.sort();
       EDN.COLLEGES.forEach((c) => { s.colleges[c.id].color = c.color; delete s.colleges[c.id].hue; });
       s.schema = 2;
+    }
+    // Passage à la version 3 : programme de 5e année.
+    if (s.schema < 3) {
+      Object.keys(OLD_5A.semester).forEach((c) => {
+        if (s.colleges[c].semester === OLD_5A.semester[c]) s.colleges[c].semester = EDN.COLLEGES.find((x) => x.id === c).semester;
+      });
+      apply5A(s);
+      const p3 = (s.phases || []).find((p) => p.id === 'p3');
+      if (p3 && p3.order.join() === OLD_5A.phaseOrder.join()) p3.order = defaultPhases().find((p) => p.id === 'p3').order;
+      s.schema = 3;
     }
     return s;
   }
@@ -194,9 +242,9 @@ EDN.store = (function () {
   function addCard(c, i, fac) {
     const k = cardKey(c, i);
     update((s) => {
-      if (s.cards[k]) { s.cards[k].excluded = false; if (fac) s.cards[k].fac = true; if (fac && !s.cards[k].sem) s.cards[k].sem = 'S2'; return; }
+      if (s.cards[k]) { s.cards[k].excluded = false; if (fac) s.cards[k].fac = true; if (fac && !s.cards[k].sem) s.cards[k].sem = facSem(c); return; }
       const max = Object.values(s.cards).filter((x) => x.c === c).reduce((m, x) => Math.max(m, x.order), 0);
-      s.cards[k] = { c: c, i: i, order: max + 1, fac: !!fac, sem: fac ? 'S2' : null, weight: EDN.defaultWeight(i), maxReadings: 3, excluded: false, note: '', readings: [] };
+      s.cards[k] = { c: c, i: i, order: max + 1, fac: !!fac, sem: fac ? facSem(c) : null, weight: EDN.defaultWeight(i), maxReadings: 3, excluded: false, note: '', readings: [] };
     });
     return k;
   }
@@ -277,7 +325,7 @@ EDN.store = (function () {
   return {
     load, save, update, replace, get: () => state, version: () => version, hadLocal: () => hadLocal,
     onChange: (fn) => listeners.push(fn), onSave: (fn) => saveHooks.push(fn),
-    cardKey, collegeCards, markRead, undoReading, toggleReminder, setCard, setTitle, addCard, moveCard, movePhaseCollege, toggleRest,
+    cardKey, facSem, collegeCards, markRead, undoReading, toggleReminder, setCard, setTitle, addCard, moveCard, movePhaseCollege, toggleRest,
     exportFile, importText, reset
   };
 })();

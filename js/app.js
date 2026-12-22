@@ -158,7 +158,7 @@ window.EDN = window.EDN || {};
       const c = el.dataset.c;
       const nums = U.parseItemList(document.getElementById('fac-add-' + c).value);
       if (!nums.length) return ui.toast('Aucun numéro reconnu.');
-      nums.forEach((i) => { const k = store.addCard(c, i, true); store.setCard(k, { fac: true, sem: 'S2', excluded: false }); });
+      nums.forEach((i) => { const k = store.addCard(c, i, true); store.setCard(k, { fac: true, sem: store.facSem(c), excluded: false }); });
       ui.toast(U.plural(nums.length, 'item ajouté', 'items ajoutés') + ' au partiel de ' + EDN.col(c).short + '.');
     },
     'theme': (el) => setPath('settings.theme', el.dataset.t),

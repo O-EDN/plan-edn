@@ -1,7 +1,7 @@
 /*
  * Les matières (collèges).
  * semester : "S1" (4A, 1er semestre, déjà fait), "S2" (4A, 2e semestre), "S1+S2" (matière coupée en deux),
- *            "5A-S1" / "5A-S2" (5e année, proposition modifiable dans les Réglages).
+ *            "5A-S1" / "5A-S2" / "5A-S1+S2" (5e année, d'après le programme 2026-2027, provisoire ; modifiable dans les Réglages).
  * color : couleur de la matière (adaptée automatiquement au thème sombre). Modifiable dans les Réglages.
  * partiel : date du partiel de la fac (AAAA-MM-JJ) ; confirmed:false = date provisoire.
  */
@@ -31,14 +31,14 @@ EDN.COLLEGES = [
   { id: 'cancero',  name: 'Cancérologie',                    short: 'Cancéro',   semester: 'S2',    color: '#862e9c', partiel: '2027-05-03', confirmed: true },
   { id: 'palliatif',name: 'Soins palliatifs, douleur, anesthésie', short: 'Palliatif', semester: 'S2', color: '#9775fa', partiel: '2027-05-03', confirmed: true },
   { id: 'lca',      name: 'LCA (formation à la recherche)',  short: 'LCA',       semester: 'S2',    color: '#3b5bdb', partiel: '2027-05-04', confirmed: true },
-  // 5A — proposition de répartition (modifiable)
-  { id: 'pedia',    name: 'Pédiatrie',                       short: 'Pédia',     semester: '5A-S1', color: '#ffa94d' },
-  { id: 'infectio', name: 'Maladies infectieuses',           short: 'Infectio',  semester: '5A-S1', color: '#2b8a3e' },
+  // 5A — d'après le programme 2026-2027 (provisoire) ; la génétique n'y figure pas
+  { id: 'pedia',    name: 'Pédiatrie',                       short: 'Pédia',     semester: '5A-S1+S2', color: '#ffa94d' },
+  { id: 'infectio', name: 'Maladies infectieuses',           short: 'Infectio',  semester: '5A-S1+S2', color: '#2b8a3e' },
   { id: 'hemato',   name: 'Hématologie',                     short: 'Hémato',    semester: '5A-S1', color: '#a61e4d' },
   { id: 'dermato',  name: 'Dermatologie',                    short: 'Dermato',   semester: '5A-S1', color: '#e599f7' },
-  { id: 'nephro',   name: 'Néphrologie',                     short: 'Néphro',    semester: '5A-S1', color: '#0c8599' },
-  { id: 'geriatrie',name: 'Gériatrie',                       short: 'Gériatrie', semester: '5A-S2', color: '#8d6e63' },
-  { id: 'urgences', name: 'Urgences-réanimation',            short: 'Urgences',  semester: '5A-S2', color: '#fd7e14' },
+  { id: 'nephro',   name: 'Néphrologie',                     short: 'Néphro',    semester: '5A-S2', color: '#0c8599' },
+  { id: 'geriatrie',name: 'Gériatrie',                       short: 'Gériatrie', semester: '5A-S1', color: '#8d6e63' },
+  { id: 'urgences', name: 'Urgences-réanimation',            short: 'Urgences',  semester: '5A-S1', color: '#fd7e14' },
   { id: 'interne',  name: 'Médecine interne-immunologie',    short: 'Interne',   semester: '5A-S2', color: '#087f5b' },
   { id: 'therapeutique', name: 'Thérapeutique',              short: 'Thérap.',   semester: '5A-S2', color: '#d9480f' },
   { id: 'genetique',name: 'Génétique',                       short: 'Génétique', semester: '5A-S2', color: '#748ffc' }
@@ -48,6 +48,7 @@ EDN.SEMESTERS = {
   'S1': '4A · 1er semestre',
   'S1+S2': '4A · les deux semestres',
   'S2': '4A · 2e semestre',
+  '5A-S1+S2': '5A · les deux semestres',
   '5A-S1': '5A · 1er semestre',
   '5A-S2': '5A · 2e semestre'
 };
