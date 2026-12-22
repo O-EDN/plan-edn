@@ -45,7 +45,15 @@ EDN.sync = (function () {
       body: JSON.stringify(body)
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.msg || j.error_description || j.message || ('Erreur ' + r.status));
+    if (!r.ok) {
+      const raw = j.msg || j.error_description || j.message || ('Erreur ' + r.status);
+      const fr = {
+        'Invalid login credentials': 'E-mail ou mot de passe incorrect (ou compte pas encore créé : utilise « Créer mon compte »).',
+        'User already registered': 'Ce compte existe déjà : utilise « Se connecter ».',
+        'Signups not allowed for this instance': 'La création de comptes est désactivée dans Supabase.'
+      };
+      throw new Error(fr[raw] || raw);
+    }
     return j;
   }
 
@@ -122,14 +130,14 @@ EDN.sync = (function () {
 
   /* ---------- Compte ---------- */
   async function signIn(email, password) {
-    keepSession(await authFetch('token?grant_type=password', { email: email, password: password }));
+    keepSession(await authFetch('token?grant_type=password', { email: email.toLowerCase(), password: password }));
     meta.rev = 0;           // on compare avec ce qui est en ligne
     saveMeta();
     setStatus('idle');
     await syncNow();
   }
   async function signUp(email, password) {
-    const j = await authFetch('signup', { email: email, password: password });
+    const j = await authFetch('signup', { email: email.toLowerCase(), password: password });
     if (!j.access_token) throw new Error('Compte créé : confirme ton adresse grâce à l\'e-mail reçu, puis connecte-toi.');
     keepSession(j);
     meta.rev = 0; saveMeta();

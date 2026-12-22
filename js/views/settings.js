@@ -96,7 +96,7 @@ EDN.syncSection = function () {
   } else if (!sy.user()) {
     body = '<p class="muted small">Connecte-toi avec le même compte sur ton ordinateur et ton iPhone : tes données seront les mêmes partout.</p>' +
       '<div class="form-grid">' +
-        '<label>Adresse e-mail<input type="email" id="sync-email" autocomplete="username" inputmode="email"></label>' +
+        '<label>Adresse e-mail<input type="email" id="sync-email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"></label>' +
         '<label>Mot de passe<input type="password" id="sync-pass" autocomplete="current-password"></label>' +
       '</div>' +
       '<div class="toolbar"><button class="btn primary" data-act="sync-login">Se connecter</button>' +
